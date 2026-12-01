@@ -22,7 +22,7 @@ toml = "1.1.2"
 strum = { version = "0.28.0", features = ["derive"] }
 
 [target.'cfg(windows)'.dependencies]
-rdkafka = { version="0.39.0", features = ["cmake_build"] }
+rdkafka = { version="0.40.0", features = ["cmake_build"] }
 
 [target.'cfg(unix)'.dependencies]
 rdkafka = { version="0.39.0", features = ["cmake_build", "curl", "ssl-vendored"] }
