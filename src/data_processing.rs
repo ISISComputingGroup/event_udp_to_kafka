@@ -5,8 +5,8 @@ use crate::metrics::{
     INCOMING_UDP_HEADERS, INCOMING_UDP_INVALID_HEADER_DECLARED_LENGTH_TOO_LONG,
     INCOMING_UDP_INVALID_HEADER_DECLARED_LENGTH_TOO_SHORT, INCOMING_UDP_PACKET_SIZE,
     INCOMING_UDP_PACKET_SIZE_BY_IP, INCOMING_UDP_PACKET_TOO_SHORT, INCOMING_UDP_PACKETS,
-    INCOMING_UDP_PACKETS_BY_IP, NEUTRON_EVENTS, PROCESSING_ERRORS, PROCESSING_ERRORS_BY_IP,
-    STREAMING_CONTROL_BOARD_FRAMES, SYSTEM_GPS_CLOCK_DRIFT,
+    INCOMING_UDP_PACKETS_BY_IP, LARGE_CLOCK_DRIFT_MESSAGES, NEUTRON_EVENTS, PROCESSING_ERRORS,
+    PROCESSING_ERRORS_BY_IP, STREAMING_CONTROL_BOARD_FRAMES, SYSTEM_GPS_CLOCK_DRIFT,
 };
 use crate::packet_formats::parse_board_data;
 use crate::udp_message::{InvalidMessageReason, UdpMessageView};
@@ -131,12 +131,14 @@ where
         .as_nanos()
         .try_into()?;
     let time_diff_ns = system_time_now_ns.abs_diff(frame_sync_time_ns_since_epoch);
+    gauge!(SYSTEM_GPS_CLOCK_DRIFT).set(time_diff_ns as f64);
+
     if time_diff_ns > config.allowed_gps_system_clock_drift_ns {
+        counter!(LARGE_CLOCK_DRIFT_MESSAGES).increment(1);
         warn!(
-            "GPS time very different from system time (GPS={frame_sync_time_ns_since_epoch} system={system_time_now_ns} diff={time_diff_ns} ns)"
+            "GPS time very different from system time (src_IP={src_ip}, GPS={frame_sync_time_ns_since_epoch} system={system_time_now_ns} diff={time_diff_ns} ns)"
         );
     }
-    gauge!(SYSTEM_GPS_CLOCK_DRIFT).set(time_diff_ns as f64);
 
     let is_streaming_control_board = src_ip == &config.streaming_control_board_ip;
 

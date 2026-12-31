@@ -39,8 +39,8 @@ where
         .chain(&[0x00, 0xFF]) // Header word 2: flags all-high (neutron)
         .chain(&TESTING_TIMESTAMP.to_be_bytes()) // Header words 3 & 4: GPS timestamp
         .chain(&[0_u8; 4]) // Header word 5: frame number
-        .chain(&[0_u8; 2]) // Header word 6: period number
         .chain(&[0_u8; 2]) // Header word 6: unused
+        .chain(&[0_u8; 2]) // Header word 6: period number
         .chain(&(num_events as u32).to_be_bytes()) // Header word 7: events in frame
         .chain(&(packet_length_words as u16).to_be_bytes()) // Header word 8: packet length in words
         .chain(&[0]) // Header word  8: unused byte

@@ -156,7 +156,7 @@ impl<'a> UdpMessageView<'a> {
     /// Period number.
     pub fn period_number(&self) -> u16 {
         u16::from_be_bytes(
-            self.header_word(6)[0..2]
+            self.header_word(6)[2..4]
                 .try_into()
                 .expect("slice of length 2"),
         )
