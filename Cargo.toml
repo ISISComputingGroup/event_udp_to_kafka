@@ -14,7 +14,7 @@ chrono = "0.4.44"
 metrics = "0.25.1"
 metrics-exporter-prometheus = { version = "0.18.1" }
 isis_streaming_data_types = "0.1.1"
-flatbuffers = "25.12.19"
+flatbuffers = "26.12.11"
 log = "0.4.30"
 env_logger = "0.11.10"
 clap-verbosity-flag = "3.0.4"
